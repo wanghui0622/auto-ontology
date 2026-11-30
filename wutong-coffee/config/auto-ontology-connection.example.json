@@ -1,0 +1,11 @@
+{
+  "connection": {
+    "type": "postgresql",
+    "host": "127.0.0.1",
+    "port": "5434",
+    "user": "wutong_readonly",
+    "password": "wutong_readonly_password",
+    "database": "wutong_coffee",
+    "schemas": ["org", "member", "catalog", "trade", "supply", "channel"]
+  }
+}

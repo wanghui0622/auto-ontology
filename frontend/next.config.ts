@@ -14,6 +14,10 @@ dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 // (see auth/proxy-backend.ts + withPermission). Rewrites bypass route handlers,
 // so they can't be access-controlled — hence the move.
 const nextConfig: NextConfig = {
+	// The dev server advertises localhost, but agents and browsers also open
+	// 127.0.0.1. Without this, Next blocks /_next assets and the login form
+	// never hydrates.
+	allowedDevOrigins: ['127.0.0.1'],
 	output: process.env.NEXT_OUTPUT === 'standalone' ? 'standalone' : undefined,
 	outputFileTracingRoot: path.resolve(__dirname, '..'),
 	transpilePackages: ['@nvidia/foundations-react-core'],
