@@ -1,0 +1,28 @@
+# Independent PostgreSQL for the Wutong Coffee business database.
+# Does not modify or depend on Auto-Ontology application services.
+
+services:
+  wutong-postgres:
+    image: postgres:17
+    container_name: wutong-coffee-postgres
+    restart: unless-stopped
+    ports:
+      - "${WUTONG_PG_PORT:-5434}:5432"
+    environment:
+      POSTGRES_DB: ${WUTONG_PG_DB:-wutong_coffee}
+      POSTGRES_USER: ${WUTONG_PG_USER:-wutong}
+      POSTGRES_PASSWORD: ${WUTONG_PG_PASSWORD:-wutong_dev_password}
+      WUTONG_READONLY_USER: ${WUTONG_READONLY_USER:-wutong_readonly}
+      WUTONG_READONLY_PASSWORD: ${WUTONG_READONLY_PASSWORD:-wutong_readonly_password}
+    volumes:
+      - wutong_pg_data:/var/lib/postgresql/data
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+      - ./sql:/sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  wutong_pg_data:

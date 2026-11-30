@@ -52,6 +52,21 @@ const otherExactAdminCount = (userId: string): Promise<number> =>
 // for the secret so construction doesn't fail; runtime values come from env.
 const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
 
+// localhost and 127.0.0.1 are different origins. Local dev and agents open
+// either one; trust the other loopback host on the same port as APP_URL.
+const loopbackAlias = (appUrl: string | undefined): string | undefined => {
+	if (!appUrl) return undefined;
+	try {
+		const url = new URL(appUrl);
+		if (url.hostname === 'localhost') url.hostname = '127.0.0.1';
+		else if (url.hostname === '127.0.0.1') url.hostname = 'localhost';
+		else return undefined;
+		return url.origin;
+	} catch {
+		return undefined;
+	}
+};
+
 const mcpResource = (): string => {
 	const publicUrl = process.env.AUTO_ONTOLOGY_MCP_PUBLIC_URL?.replace(/\/+$/, '');
 	if (publicUrl) return `${publicUrl}/mcp`;
@@ -71,6 +86,7 @@ export const auth = betterAuth({
 	// authorize/consent hop can fail origin checks after DCR succeeds.
 	trustedOrigins: [
 		process.env.APP_URL,
+		loopbackAlias(process.env.APP_URL),
 		'cursor://',
 		'http://localhost:8787',
 		'http://127.0.0.1:8787',
