@@ -10,6 +10,7 @@
         "database_name": "pagila",
         "datatype": "integer",
         "schema_name": "public",
+        "table_description": "",
         "table_id": "<table:pagila.public.film>",
         "table_name": "film",
         "term_name": "Film"
@@ -40,28 +41,32 @@
     "attributes.find_column_attribute_by_column_id": "<attr:Film/film id/film_id>",
     "attributes.find_join_path__inventory_to_film": [
       {
-        "key": "Film.film_id",
         "source_column": "film_id",
         "source_database": "pagila",
         "source_schema": "public",
         "source_table": "inventory",
+        "source_type": "integer",
         "target_column": "film_id",
         "target_database": "pagila",
         "target_schema": "public",
-        "target_table": "film"
+        "target_table": "film",
+        "target_type": "integer",
+        "trim": false
       }
     ],
     "attributes.find_join_path__rental_to_customer": [
       {
-        "key": "Customer.customer_id",
         "source_column": "customer_id",
         "source_database": "pagila",
         "source_schema": "public",
         "source_table": "rental",
+        "source_type": "integer",
         "target_column": "customer_id",
         "target_database": "pagila",
         "target_schema": "public",
-        "target_table": "customer"
+        "target_table": "customer",
+        "target_type": "integer",
+        "trim": false
       }
     ],
     "attributes.find_join_path__same_column": [],
@@ -400,6 +405,19 @@
         "id": "<col:chinook.main.Track.Milliseconds>",
         "is_unique": null,
         "name": "Milliseconds",
+        "sample_values": null,
+        "schema_name": "main",
+        "table_id": "<table:chinook.main.Track>",
+        "table_name": "Track"
+      },
+      {
+        "data_type": "INTEGER",
+        "description": null,
+        "distinct_values": null,
+        "fk_target_col_id": null,
+        "id": "<col:chinook.main.Track.TrackId>",
+        "is_unique": null,
+        "name": "TrackId",
         "sample_values": null,
         "schema_name": "main",
         "table_id": "<table:chinook.main.Track>",
@@ -1470,6 +1488,19 @@
         "schema_name": "public",
         "table_id": "<table:pagila.public.payment>",
         "table_name": "payment"
+      },
+      {
+        "data_type": "integer",
+        "description": null,
+        "distinct_values": null,
+        "fk_target_col_id": null,
+        "id": "<col:pagila.public.rental.rental_id>",
+        "is_unique": null,
+        "name": "rental_id",
+        "sample_values": null,
+        "schema_name": "public",
+        "table_id": "<table:pagila.public.rental>",
+        "table_name": "rental"
       },
       {
         "data_type": "integer",
@@ -4067,6 +4098,7 @@
             "data_type": "integer",
             "description": "Primary key of customer.",
             "format": null,
+            "id": "<col:pagila.public.rental.customer_id>",
             "is_nullable": false,
             "name": "customer_id",
             "sample_values": null,
@@ -4076,6 +4108,7 @@
             "data_type": "integer",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.rental.inventory_id>",
             "is_nullable": false,
             "name": "inventory_id",
             "sample_values": null,
@@ -4085,6 +4118,7 @@
             "data_type": "integer",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.rental.rental_id>",
             "is_nullable": false,
             "name": "rental_id",
             "sample_values": null,
@@ -4094,6 +4128,7 @@
             "data_type": "integer",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.rental.staff_id>",
             "is_nullable": false,
             "name": "staff_id",
             "sample_values": null,
@@ -4103,6 +4138,7 @@
             "data_type": "timestamp with time zone",
             "description": "When the rental started.",
             "format": null,
+            "id": "<col:pagila.public.rental.rental_date>",
             "is_nullable": false,
             "name": "rental_date",
             "sample_values": null,
@@ -4112,6 +4148,7 @@
             "data_type": "timestamp with time zone",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.rental.last_update>",
             "is_nullable": false,
             "name": "last_update",
             "sample_values": null,
@@ -4121,6 +4158,7 @@
             "data_type": "timestamp with time zone",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.rental.return_date>",
             "is_nullable": true,
             "name": "return_date",
             "sample_values": null,
@@ -4143,6 +4181,7 @@
             "data_type": "integer",
             "description": "Primary key of film.",
             "format": null,
+            "id": "<col:pagila.public.film.film_id>",
             "is_nullable": false,
             "name": "film_id",
             "sample_values": null,
@@ -4152,6 +4191,7 @@
             "data_type": "integer",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.film.language_id>",
             "is_nullable": false,
             "name": "language_id",
             "sample_values": null,
@@ -4161,6 +4201,7 @@
             "data_type": "integer",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.film.original_language_id>",
             "is_nullable": true,
             "name": "original_language_id",
             "sample_values": null,
@@ -4170,6 +4211,7 @@
             "data_type": "mpaa_rating",
             "description": "MPAA rating; an enum.",
             "format": null,
+            "id": "<col:pagila.public.film.rating>",
             "is_nullable": true,
             "name": "rating",
             "sample_values": null,
@@ -4179,6 +4221,7 @@
             "data_type": "numeric",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.film.rental_rate>",
             "is_nullable": false,
             "name": "rental_rate",
             "sample_values": null,
@@ -4188,6 +4231,7 @@
             "data_type": "numeric",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.film.replacement_cost>",
             "is_nullable": false,
             "name": "replacement_cost",
             "sample_values": null,
@@ -4197,8 +4241,9 @@
             "data_type": "smallint",
             "description": null,
             "format": null,
-            "is_nullable": false,
-            "name": "rental_duration",
+            "id": "<col:pagila.public.film.length>",
+            "is_nullable": true,
+            "name": "length",
             "sample_values": null,
             "semantic_fk": null
           },
@@ -4206,8 +4251,9 @@
             "data_type": "smallint",
             "description": null,
             "format": null,
-            "is_nullable": true,
-            "name": "length",
+            "id": "<col:pagila.public.film.rental_duration>",
+            "is_nullable": false,
+            "name": "rental_duration",
             "sample_values": null,
             "semantic_fk": null
           },
@@ -4215,6 +4261,7 @@
             "data_type": "text",
             "description": "The film's title.",
             "format": null,
+            "id": "<col:pagila.public.film.title>",
             "is_nullable": false,
             "name": "title",
             "sample_values": null,
@@ -4224,6 +4271,7 @@
             "data_type": "text",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.film.description>",
             "is_nullable": true,
             "name": "description",
             "sample_values": null,
@@ -4233,6 +4281,7 @@
             "data_type": "text[]",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.film.special_features>",
             "is_nullable": true,
             "name": "special_features",
             "sample_values": null,
@@ -4242,6 +4291,7 @@
             "data_type": "timestamp with time zone",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.film.last_update>",
             "is_nullable": false,
             "name": "last_update",
             "sample_values": null,
@@ -4251,6 +4301,7 @@
             "data_type": "tsvector",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.film.fulltext>",
             "is_nullable": false,
             "name": "fulltext",
             "sample_values": null,
@@ -4260,6 +4311,7 @@
             "data_type": "year",
             "description": null,
             "format": null,
+            "id": "<col:pagila.public.film.release_year>",
             "is_nullable": true,
             "name": "release_year",
             "sample_values": null,
@@ -6460,32 +6512,6 @@
       "nodes": [
         {
           "column_attributes_count": 1,
-          "concept": {
-            "id": "<unmapped-uuid>",
-            "name": "Payment",
-            "term_ids": [
-              "<term:Payment>"
-            ]
-          },
-          "description": "Money received for a rental. Owning table is partitioned.",
-          "id": "<term:Payment>",
-          "name": "Payment",
-          "relationship_count": 1,
-          "sql_attributes_count": 1,
-          "synonyms": [
-            "transaction"
-          ],
-          "zones": []
-        },
-        {
-          "column_attributes_count": 1,
-          "concept": {
-            "id": "<unmapped-uuid>",
-            "name": "Rental",
-            "term_ids": [
-              "<term:Rental>"
-            ]
-          },
           "description": "A single film rental transaction.",
           "id": "<term:Rental>",
           "name": "Rental",
@@ -6499,13 +6525,6 @@
         },
         {
           "column_attributes_count": 1,
-          "concept": {
-            "id": "<unmapped-uuid>",
-            "name": "Track",
-            "term_ids": [
-              "<term:Track>"
-            ]
-          },
           "description": "A single piece of recorded music.",
           "id": "<term:Track>",
           "name": "Track",
@@ -6524,14 +6543,19 @@
           ]
         },
         {
+          "column_attributes_count": 1,
+          "description": "Money received for a rental. Owning table is partitioned.",
+          "id": "<term:Payment>",
+          "name": "Payment",
+          "relationship_count": 1,
+          "sql_attributes_count": 1,
+          "synonyms": [
+            "transaction"
+          ],
+          "zones": []
+        },
+        {
           "column_attributes_count": 2,
-          "concept": {
-            "id": "<unmapped-uuid>",
-            "name": "Customer",
-            "term_ids": [
-              "<term:Customer>"
-            ]
-          },
           "description": "A person who rents films from a store.",
           "id": "<term:Customer>",
           "name": "Customer",
@@ -6545,13 +6569,6 @@
         },
         {
           "column_attributes_count": 3,
-          "concept": {
-            "id": "<unmapped-uuid>",
-            "name": "Film",
-            "term_ids": [
-              "<term:Film>"
-            ]
-          },
           "description": "A motion picture available for rental.",
           "id": "<term:Film>",
           "name": "Film",
@@ -6582,13 +6599,6 @@
       "nodes": [
         {
           "column_attributes_count": 3,
-          "concept": {
-            "id": "<unmapped-uuid>",
-            "name": "Film",
-            "term_ids": [
-              "<term:Film>"
-            ]
-          },
           "description": "A motion picture available for rental.",
           "id": "<term:Film>",
           "name": "Film",
