@@ -11,10 +11,12 @@ the run itself with a KumoRFM prediction's response, or hands off to
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Any, Dict
 
 from langchain_core.messages import AIMessage
 
+from auto_ontology.dal.sql_attribute_reviews import incompatible_reviewed_sql
 from auto_ontology.retrieval.text_to_sql.base import BaseAgent, record_thought
 from auto_ontology.retrieval.text_to_sql.models import SQLGenerationModel
 from auto_ontology.retrieval.text_to_sql.react.answer_synthesis import (
@@ -41,6 +43,10 @@ _UNANSWERED = (
 )
 
 _NO_ASSUMPTIONS = "No assumptions were needed beyond what the question states."
+_SNAPSHOT = (
+    "The SQL reads no table: it states what an earlier query found in the "
+    "current data and does not recompute the answer when the data changes."
+)
 
 
 def _tool_thought(call: dict[str, Any]) -> str:
@@ -103,8 +109,10 @@ class ReactSQLAgent(BaseAgent):
             information_answers=sources["information"],
             conversation_answers=sources["conversation"],
             question=get_standalone_question(state),
+            evidence=state.get("evidence") or "",
             prediction_llm=state.get("llm"),
             custom_prompts=state.get("custom_prompts") or "",
+            incompatible_reviewed_sql=incompatible_reviewed_sql,
         )
         connector = connector_for(ctx)
         # A connector that charges for queries says so through cost_status.
@@ -133,6 +141,16 @@ class ReactSQLAgent(BaseAgent):
                 record_thought(path_state, STEP_NAME, _tool_thought(call))
         path_state["react_trajectory"] = result.trajectory
         path_state["react_end_reason"] = result.reason
+        # What the answer said it rests on, sorted against what was shown.
+        # Beside the trajectory rather than in it: the trajectory is what the
+        # model saw, and this is what was made of it afterwards. Cleared first:
+        # path_state arrives from the turn before, and its record is not this one's.
+        path_state.pop("react_citations", None)
+        path_state.pop("react_unread_refused", None)
+        if ctx.citations is not None:
+            path_state["react_citations"] = asdict(ctx.citations)
+        if ctx.unread_refused:
+            path_state["react_unread_refused"] = list(ctx.unread_refused)
         path_state["relevant_tables"] = list(ctx.seen_tables.values())
 
         if result.prediction is not None:
@@ -153,6 +171,7 @@ class ReactSQLAgent(BaseAgent):
             }
 
         submission = result.submission
+        path_state["sql_is_snapshot"] = bool(submission and submission.snapshot)
         if submission is None:
             self.logger.info("ReAct episode ended without an answer: %s", result.reason)
             path_state["unconstructable_explanation"] = (
@@ -208,8 +227,13 @@ class ReactSQLAgent(BaseAgent):
         else:
             # Off by default: the answer is what the model wrote at ``submit``.
             answer = submission.response or "Here is the result of the query."
+        assumptions = submission.assumptions
+        if submission.snapshot:
+            # Added here rather than asked of synthesis, which can drop it.
+            answer = f"{answer}\n\n{_SNAPSHOT}"
+            assumptions = f"{assumptions}\n{_SNAPSHOT}".strip()
         path_state["sql_generation_result"] = SQLGenerationModel(
-            thought=submission.assumptions or _NO_ASSUMPTIONS,
+            thought=assumptions or _NO_ASSUMPTIONS,
             sql_code=submission.sql,
             response=answer,
         )

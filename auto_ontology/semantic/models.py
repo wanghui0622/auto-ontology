@@ -184,6 +184,13 @@ class PotentialFkResult(BaseModel):
         default="",
         description="Brief reason for the junction-table decision.",
     )
+    not_useful_column_names: list[str] | None = Field(
+        default=None,
+        description=(
+            "Columns whose description says they carry no useful information; "
+            "None when the model gave no answer."
+        ),
+    )
 
 
 class FkAndPkResult(BaseModel):
@@ -213,6 +220,13 @@ class FkAndPkResult(BaseModel):
         default="",
         description="Brief reason for the junction-table decision.",
     )
+    not_useful_column_names: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Columns whose provided description states they carry no useful "
+            "information. Usually empty."
+        ),
+    )
 
 
 class FkHitSelection(BaseModel):
@@ -228,7 +242,13 @@ class FkHitSelection(BaseModel):
             "Return null if none of the candidates are a confident match."
         ),
     )
-    rationale: str = Field(default="")
+    rationale: str = Field(
+        default="",
+        description=(
+            "One sentence on why the selected candidate is the referenced key, "
+            "citing the names, descriptions or values that decided it."
+        ),
+    )
 
 
 class ExtensionParentSelection(BaseModel):
@@ -263,14 +283,14 @@ class FkMeaningJudgement(BaseModel):
 
 
 class SemanticFkJoinDefaultSelection(BaseModel):
-    """LLM output selecting one FK column as the default join relationship."""
+    """LLM output selecting one relationship as the default join between two tables."""
 
     model_config = ConfigDict(extra="forbid")
 
-    selected_column_id: str | None = Field(
+    selected_relationship_id: str | None = Field(
         ...,
         description=(
-            "The exact source-column ID of the relationship that best represents "
+            "The exact relationship_id of the relationship that best represents "
             "the default join between the supplied tables, or null when uncertain."
         ),
     )
