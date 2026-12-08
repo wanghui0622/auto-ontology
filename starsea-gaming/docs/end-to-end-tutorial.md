@@ -73,15 +73,15 @@
 | 库名 | 目录库 `auto_ontology`（端口 5432） | `starsea_gaming` |
 | 账号 | 根目录 `.env` 里的管理员 | 只读用户 `starsea_readonly` |
 
-本机端口和仓库默认文档不一样，因为 3001 / 3002 已被另一套服务占用：
+Auto Ontology 按上游单机方式用 Docker Compose 启动，端口就是仓库默认值：
 
-| 进程 | 本机地址 |
+| 服务 | 本机地址 |
 |---|---|
 | 界面（只打开这个） | http://localhost:3000 |
-| FastAPI | http://127.0.0.1:3101 |
-| Ingestion | http://127.0.0.1:3102 |
+| API | http://localhost:3001 |
+| 采集 | http://localhost:3002 |
 
-界面通过 `PYTHON_API_URL=http://127.0.0.1:3101` 访问后端。浏览器里不要改去 3001。
+浏览器只开 3000。3001 是 API，给容器和健康检查用，不在浏览器里打开。网页容器访问 API 用 `http://auto-ontology:3001`，不要在 `.env` 里把 `PYTHON_API_URL` 改到别的端口。
 
 管理员邮箱和密码只放在根目录 `.env` 的 `AUTO_ONTOLOGY_ADMIN_EMAIL`、`AUTO_ONTOLOGY_ADMIN_PASSWORD`。连接参数和只读账号见 `auto-ontology-connection.md`。教学文档不复制口令。
 
@@ -123,22 +123,20 @@
 
 证明：本体程序和业务库是分开的，而且都已经起来。
 
-在仓库根目录看进程即可，预期是：
+在仓库根目录看 Compose 状态即可，预期是：
 
-- `next dev -p 3000`
-- `uvicorn ... --port 3101`
-- `python -m auto_ontology.ingestion_service`（3102）
-- 容器 `postgres` 映射 5432，容器 `starsea-gaming-postgres` 映射 5433 且 healthy
+- `docker compose ps` 里网页、API、采集、`postgres` 都是 running
+- 容器 `starsea-gaming-postgres` 映射 5433 且 healthy
 
 口播一句：5432 是 Auto-Ontology 自己的目录库，5433 才是星海。只读账号连的是 5433。
 
 ### 第 2 幕：登录
 
-证明：后面的页面都在登录会话里，浏览器不直接打 3101。
+证明：后面的页面都在登录会话里，浏览器不直接打 3001。
 
-打开 http://localhost:3000 ，用 `.env` 里的管理员登录。首页会转到 `/chat`。左侧应有 Chat、Discovery、Terms、Analysis、Exploration、Data；管理员还能看到 Analytics 和齿轮里的 Settings。
+打开 http://localhost:3000 ，用 `.env` 里的管理员登录。首页会转到 `/chat`。左侧应有 Chat、Discovery、Glossary、Analysis、Exploration、Data；管理员还能看到 Analytics 和齿轮里的 Settings。
 
-如果登录失败，先看前端是否真在 3000，不要改去本机 3001 上的另一套服务。
+如果登录失败，先看 `auto-ontology-frontend` 是否真在 3000。3001 是 API，不是登录页。
 
 ### 第 3 幕：连接
 
